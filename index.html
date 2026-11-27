@@ -1,63 +1,94 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>Второе дыхание</title>
-    <link rel="stylesheet" href="style.css" />
-    <link rel="shortcut icon" href="secondwind.svg" type="image/x-icon" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="Second Wind is a guided breathing timer with adjustable rounds and a visual breathing cue.">
+    <meta name="theme-color" content="#b9eaf6">
+    <title>Second Wind</title>
+    <link rel="icon" href="secondwind.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
   </head>
-  <body id="body">
-    <header>
-      <img height="42px" src="secondwind.svg" />
-      <h3 style="padding-left: 10px">Второе дыхание</h3>
-    </header>
-    <h1 id="breath">Начинаем!</h1>
-    <div class="wrap">
-      <div style="position: relative" id="flow" class="flow">
-        <h1 class="centre" id="q">1</h1>
-        <div class="breath-wrapper">
-          <img
-            id="svg"
-            src="breath.svg"
-          />
-          <div
-            id="circle"
-            class="circle"
-          ></div>
-        </div>
+  <body>
+    <header class="site-header">
+      <div class="brand">
+        <img draggable="false" src="secondwind.svg" width="32" height="32" alt="">
+        Second Wind
       </div>
-      <section style="align-items: center" class="column" id="sc">
-        <h1 style="margin-bottom: 30px">Выбор параметров</h1>
-        <div class="line">
-          <div>
-            <h2 style="width: 192px">Кол-во раз</h2>
-            <input
-              onchange="checkLimit(this)"
-              min="20"
-              max="40"
-              placeholder="30"
-              value="30"
-              type="number"
-              id="count"
-            />
-          </div>
-          <div style="margin-top: 20px">
-            <h2>Кол-во подходов</h2>
-            <input
-              placeholder="5"
-              value="5"
-              min="1"
-              max="10"
-              onchange="checkLimit(this)"
-              type="number"
-              id="sets"
-            />
+    </header>
+
+    <main class="layout">
+      <h1 class="intro-title">Let’s <span>breathe.</span></h1>
+
+      <section class="guide" aria-labelledby="phase-title">
+        <div class="visual">
+          <div class="orbit orbit-outer"></div>
+          <div class="orbit orbit-middle"></div>
+          <div class="orbit orbit-inner"></div>
+          <div class="blob-shadow"></div>
+          <img draggable="false" class="blob" src="breath.svg" alt="" width="157" height="176">
+          <div class="visual-center">
+            <svg id="wind-mark" aria-hidden="true" width="68" height="68" viewBox="0 0 48 48" fill="none">
+              <path d="M9 19h20a4 4 0 1 0-4-4M7 25h28a4 4 0 1 0-4-4M13 31h14a4 4 0 1 1-4 4" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="phase-value" hidden></span>
           </div>
         </div>
-        <button onclick="start()">Запуск</button>
+
+        <div class="phase">
+          <span id="guide-state" class="guide-state" hidden>Ready</span>
+          <h2 id="phase-title" aria-live="polite" aria-atomic="true">Ready when you are</h2>
+          <p id="phase-detail">Follow the shape as it grows and settles.</p>
+        </div>
+        <progress id="round-progress" value="0" max="1" aria-label="Round progress" hidden></progress>
       </section>
-    </div>
-    <script src="script.js"></script>
+
+      <form id="session-form" class="settings" novalidate aria-labelledby="settings-title">
+        <h2 id="settings-title">Your session</h2>
+        <div class="fields">
+          <div class="field">
+            <label for="breaths">Breaths per round</label>
+            <div class="stepper">
+              <button class="step" type="button" data-step="-1" aria-label="Fewer breaths">−</button>
+              <input id="breaths" type="number" inputmode="numeric" min="20" max="40" step="1" value="30" required aria-describedby="breaths-range">
+              <button class="step" type="button" data-step="1" aria-label="More breaths">+</button>
+            </div>
+            <span id="breaths-range" class="range">20–40</span>
+          </div>
+          <div class="field">
+            <label for="rounds">Rounds</label>
+            <div class="stepper">
+              <button class="step" type="button" data-step="-1" aria-label="Fewer rounds">−</button>
+              <input id="rounds" type="number" inputmode="numeric" min="1" max="10" step="1" value="5" required aria-describedby="rounds-range">
+              <button class="step" type="button" data-step="1" aria-label="More rounds">+</button>
+            </div>
+            <span id="rounds-range" class="range">1–10</span>
+          </div>
+        </div>
+        <label class="hold-option">
+          <input id="include-hold" type="checkbox">
+          Include breath holds
+        </label>
+        <button class="primary start" type="submit">
+          Start session
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </form>
+
+      <section id="session-controls" class="session-controls" aria-label="Session controls" hidden>
+        <div class="session-summary">
+          <div>Round <strong id="round-count">1 / 5</strong></div>
+          <div>Breath <strong id="breath-count">0 / 30</strong></div>
+        </div>
+        <div class="actions">
+          <button class="primary" id="pause" type="button">Pause</button>
+          <button class="secondary" id="skip" type="button" hidden>Skip hold</button>
+          <button class="secondary" id="end" type="button">End session</button>
+        </div>
+      </section>
+    </main>
   </body>
 </html>
