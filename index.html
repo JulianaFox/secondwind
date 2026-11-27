@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Второе дыхание</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="shortcut icon" href="secondwind.svg" type="image/x-icon" />
+  </head>
+  <body id="body">
+    <header>
+      <img height="42px" src="secondwind.svg" />
+      <h3 style="padding-left: 10px">Второе дыхание</h3>
+    </header>
+    <h1 id="breath">Начинаем!</h1>
+    <div class="wrap">
+      <div style="position: relative" id="flow" class="flow">
+        <h1 class="centre" id="q">1</h1>
+        <div class="breath-wrapper">
+          <img
+            id="svg"
+            src="breath.svg"
+          />
+          <div
+            id="circle"
+            class="circle"
+          ></div>
+        </div>
+      </div>
+      <section style="align-items: center" class="column" id="sc">
+        <h1 style="margin-bottom: 30px">Выбор параметров</h1>
+        <div class="line">
+          <div>
+            <h2 style="width: 192px">Кол-во раз</h2>
+            <input
+              onchange="checkLimit(this)"
+              min="20"
+              max="40"
+              placeholder="30"
+              value="30"
+              type="number"
+              id="count"
+            />
+          </div>
+          <div style="margin-top: 20px">
+            <h2>Кол-во подходов</h2>
+            <input
+              placeholder="5"
+              value="5"
+              min="1"
+              max="10"
+              onchange="checkLimit(this)"
+              type="number"
+              id="sets"
+            />
+          </div>
+        </div>
+        <button onclick="start()">Запуск</button>
+      </section>
+    </div>
+    <script src="script.js"></script>
+  </body>
+</html>
