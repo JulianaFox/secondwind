@@ -22,6 +22,7 @@ const roundProgress = document.querySelector("#round-progress");
 const READY_SCALE = 0.38;
 const EXHALED_SCALE = 0.13;
 const INHALED_SCALE = 0.87;
+const EXHALE_EASING_BIAS = 0.2;
 const ROUND_REST = 8000;
 const STEP_HOLD_DELAY = 350;
 const STEP_REPEAT_DELAY = 90;
@@ -44,22 +45,24 @@ function* sessionPhases(breaths, rounds, includeHold) {
 
     for (let breath = 1; breath <= breaths; breath++) {
       yield {
-        type: "breath", title: "Breathe in", detail: "Follow the shape as it expands.",
-        duration: 2800, target: INHALED_SCALE, round, breath, completed: breath - 1,
+        type: "breath", title: "Breathe in", detail: "Take a full breath as the shape expands.",
+        duration: 2600, target: INHALED_SCALE, round, breath, completed: breath - 1,
       };
       yield {
-        type: "breath", title: "Breathe out", detail: "Follow the shape as it settles.",
-        duration: 2800, target: EXHALED_SCALE, round, breath, completed: breath - 1,
+        type: "breath", title: "Breathe out", detail: "Let the air out gently as the shape settles.",
+        duration: 1700, target: EXHALED_SCALE, easingBias: EXHALE_EASING_BIAS,
+        round, breath, completed: breath - 1,
       };
     }
 
     yield {
       type: "breath", title: "Take a deep breath", detail: "One final breath before the round ends.",
-      duration: 3550, target: 1, round, breath: breaths, completed: breaths,
+      duration: 4400, target: 1, round, breath: breaths, completed: breaths,
     };
     yield {
       type: "breath", title: "Let it out", detail: "Exhale gently and let the shape settle.",
-      duration: 3550, target: EXHALED_SCALE, round, breath: breaths, completed: breaths,
+      duration: 2700, target: EXHALED_SCALE, easingBias: EXHALE_EASING_BIAS,
+      round, breath: breaths, completed: breaths,
     };
 
     if (includeHold) {
@@ -100,7 +103,9 @@ function displayPhase() {
 function drawPhase() {
   const { phase, elapsed, from } = session;
   const progress = Math.min(elapsed / phase.duration, 1);
-  const eased = (1 - Math.cos(progress * Math.PI)) / 2;
+  // Release more air early in the exhale while keeping both ends of the curve at zero speed.
+  const breathProgress = progress + (phase.easingBias ?? 0) * progress * (1 - progress);
+  const eased = (1 - Math.cos(breathProgress * Math.PI)) / 2;
   guide.style.setProperty("--breath", from + (phase.target - from) * eased);
 
   if (phase.type === "breath") {

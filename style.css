@@ -286,7 +286,7 @@ button:active { transform: translateY(1px); }
   border-radius: 53% 47% 45% 55% / 46% 53% 47% 54%;
   background: linear-gradient(150deg, #a9aefb, #b0e5ff 57%, #91e8d6);
   opacity: .88;
-  transform: rotate(calc(-20deg + var(--breath) * 13deg)) scale(calc(.82 + var(--breath) * .37));
+  transform: rotate(calc(-17deg + var(--breath) * 5deg)) scale(calc(.86 + var(--breath) * .27));
 }
 
 .blob {
@@ -294,7 +294,12 @@ button:active { transform: translateY(1px); }
   width: 55%;
   height: auto;
   filter: drop-shadow(0 14px 20px #245ab044);
-  transform: rotate(calc(-9deg + var(--breath) * 14deg)) scale(calc(.71 + var(--breath) * .6));
+  transform: rotate(calc(-5deg + var(--breath) * 4deg))
+    scale(calc(.77 + var(--breath) * .44), calc(.74 + var(--breath) * .50));
+}
+
+body:not(.is-running) :is(.blob, .blob-shadow, .orbit-inner) {
+  transition: transform 480ms ease-in-out;
 }
 
 .visual-center { z-index: 1; display: grid; place-items: center; color: #fff; }
