@@ -2,7 +2,9 @@
 
 💙Second Wind is a guided breathing timer for the browser. A soft, animated shape expands on each inhale and settles on each exhale 🍃.
 
-`## Try live demo: https://julianafox.github.io/secondwind/`
+## Try live demo: 
+
+Follow the link https://julianafox.github.io/secondwind/ and start your breathing practice right away 💞.
 
 ## Run locally
 
